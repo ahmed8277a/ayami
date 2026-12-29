@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أيامي</title>
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أيامي">
+<meta name="description" content="متتبع أيام بسيط">
+<style>
+  :root{
+    --bg:#0b0d10;
+    --card:#14181d;
+    --line:#232a32;
+    --txt:#eef2f6;
+    --mut:#8b96a5;
+    --green:#37d07d;
+    --green-d:#0f2f21;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif}
+  body{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);
+    display:flex;flex-direction:column;gap:16px;max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-size:14px}
+  header .brand{letter-spacing:.5px;font-weight:600;color:#c9d2dc}
+  header button{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:6px 4px}
+  .streakCard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px;text-align:center}
+  .streakLabel{color:var(--mut);font-size:14px;margin-bottom:6px}
+  .streakNum{font-size:64px;font-weight:700;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+  .streakUnit{color:var(--mut);font-size:14px;margin-top:6px}
+  .best{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+  .best b{color:var(--txt);font-weight:600}
+  .checkWrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0 2px}
+  .checkBtn{width:150px;height:150px;border-radius:50%;border:2px solid var(--line);background:var(--card);
+    color:var(--mut);font-size:64px;display:grid;place-items:center;transition:transform .12s ease,background .18s ease,color .18s ease,border-color .18s ease}
+  .checkBtn:active{transform:scale(.95)}
+  .checkBtn.on{background:var(--green-d);border-color:var(--green);color:var(--green)}
+  .checkCap{font-size:15px;color:var(--mut);min-height:20px}
+  .checkCap.on{color:var(--green)}
+  .calCard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px 18px}
+  .calHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .calHead span:first-child{font-size:14px;color:#c9d2dc}
+  .calHead span:last-child{font-size:12px;color:var(--mut)}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  .dow div{text-align:center;font-size:11px;color:#5f6b7a}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cell{aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line);background:#101419;
+    color:#6f7b8a;font-size:13px;display:grid;place-items:center;position:relative;font-variant-numeric:tabular-nums}
+  .cell.on{background:var(--green);border-color:var(--green);color:#06240f;font-weight:700}
+  .cell.today{box-shadow:0 0 0 2px #2b3542 inset}
+  .cell.today.on{box-shadow:0 0 0 2px #0b0d10 inset}
+  .cell.blank{background:transparent;border:0}
+  footer{margin-top:auto;color:#4d5763;font-size:12px;text-align:center;line-height:1.7}
+  footer button{background:none;border:0;color:#4d5763;font:inherit;text-decoration:underline;padding:4px}
+  .hint{background:#141a20;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:#9aa6b4;font-size:13px;line-height:1.7;display:none}
+  .hint.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">أيامي</div>
+  <button id="hintBtn" type="button">إضافة للشاشة</button>
+</header>
+
+<div class="streakCard">
+  <div class="streakLabel">الستريك الحالي</div>
+  <div class="streakNum" id="streakNum">0</div>
+  <div class="streakUnit" id="streakUnit">يوم</div>
+  <div class="best">أحسن رقم: <b id="bestNum">0</b> يوم</div>
+</div>
+
+<div class="checkWrap">
+  <button class="checkBtn" id="checkBtn" type="button" aria-label="تسجيل اليوم">✓</button>
+  <div class="checkCap" id="checkCap">عدّيت النهاردة؟</div>
+</div>
+
+<div class="calCard">
+  <div class="calHead"><span>آخر 30 يوم</span><span>دوس على أي يوم تصحح</span></div>
+  <div class="dow" id="dow"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="hint" id="hint">
+  عشان تحطه على الشاشة: افتح اللينك في <b>Safari</b> ← زرار المشاركة (المربع اللي فوق) ← <b>Add to Home Screen</b> ← Add.
+</div>
+
+<footer>
+  <button id="resetBtn" type="button">مسح كل البيانات</button>
+</footer>
+
+<script>
+(function(){
+  var KEY='ayami_v1';
+  var data={};
+  try{ data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ data={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function dk(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function todayKey(){ return dk(new Date()); }
+  function shift(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+  function parseKey(k){ var p=k.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function diffDays(a,b){ return Math.round((parseKey(b)-parseKey(a))/86400000); }
+
+  function streak(){
+    var d=new Date();
+    if(!data[dk(d)]) d=shift(d,-1);
+    var n=0;
+    while(data[dk(d)]){ n++; d=shift(d,-1); }
+    return n;
+  }
+  function best(){
+    var keys=Object.keys(data).filter(function(k){return data[k];}).sort();
+    var b=0,cur=0,prev=null;
+    for(var i=0;i<keys.length;i++){
+      if(prev && diffDays(prev,keys[i])===1){ cur++; } else { cur=1; }
+      if(cur>b) b=cur;
+      prev=keys[i];
+    }
+    return b;
+  }
+
+  var streakNum=document.getElementById('streakNum');
+  var bestNum=document.getElementById('bestNum');
+  var checkBtn=document.getElementById('checkBtn');
+  var checkCap=document.getElementById('checkCap');
+  var grid=document.getElementById('grid');
+  var dow=document.getElementById('dow');
+  var DOW=['أ','ن','ث','ر','خ','ج','س'];
+
+  function render(){
+    var t=todayKey();
+    var on=!!data[t];
+    streakNum.textContent=streak();
+    bestNum.textContent=best();
+    checkBtn.classList.toggle('on',on);
+    checkCap.classList.toggle('on',on);
+    checkCap.textContent = on ? 'تم ✓ — دوس لو عايز تلغي' : 'عدّيت النهاردة؟';
+
+    // weekday header aligned to the real weekdays (week starts Sunday)
+    dow.innerHTML='';
+    for(var i=0;i<7;i++){ var c=document.createElement('div'); c.textContent=DOW[i]; dow.appendChild(c); }
+
+    grid.innerHTML='';
+    var start=shift(new Date(),-29);
+    var lead=start.getDay(); // 0=Sunday
+    for(var b=0;b<lead;b++){ var e=document.createElement('div'); e.className='cell blank'; grid.appendChild(e); }
+    for(var n=0;n<30;n++){
+      var d=shift(start,n);
+      var k=dk(d);
+      var cell=document.createElement('div');
+      cell.className='cell'+(data[k]?' on':'')+(k===t?' today':'');
+      cell.textContent=d.getDate();
+      cell.dataset.key=k;
+      grid.appendChild(cell);
+    }
+  }
+
+  function toggle(k){
+    if(k>todayKey()) return;
+    if(data[k]) delete data[k]; else data[k]=1;
+    save(); render();
+  }
+
+  checkBtn.addEventListener('click',function(){ toggle(todayKey()); });
+  grid.addEventListener('click',function(ev){
+    var el=ev.target.closest ? ev.target.closest('.cell') : null;
+    if(!el || !el.dataset.key) return;
+    toggle(el.dataset.key);
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if(confirm('متأكد تحذف كل البيانات؟')){ data={}; save(); render(); }
+  });
+  document.getElementById('hintBtn').addEventListener('click',function(){
+    document.getElementById('hint').classList.toggle('show');
+  });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) render(); });
+  window.addEventListener('pageshow',render);
+  setInterval(render,60000);
+
+  render();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
